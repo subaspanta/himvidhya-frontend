@@ -6,7 +6,6 @@ import { JoinRequest } from "@/features/batches/types";
 export const useJoinClass = () => {
   return useMutation<JoinRequest, AxiosError, string>({
     mutationFn: (code: string) => joinClass(code),
-    // Don't invalidate enrolled classes: this is a pending request, not membership.
     onError: (error) => {
       console.error(
         "Join class failed:",
