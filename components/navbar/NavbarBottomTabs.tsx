@@ -34,7 +34,7 @@ export const NavbarBottomTabs: React.FC<{ links: NavLink[] }> = ({ links }) => {
               className={cn(
                 "flex flex-col items-center text-xs px-2 py-1 rounded-md transition-colors",
                 link.active
-                  ? "text-blue-600 bg-blue-100"
+                  ? "text-primary bg-[var(--primary-subtle)]"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
               )}
             >

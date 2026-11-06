@@ -28,23 +28,23 @@
 
 /* ================================================================
    DESIGN TOKENS — Light Mode
-   Navy + Indigo — Modern & Professional
+   Forest + Fern — Calm, grounded, and trustworthy
    ================================================================ */
 
 :root {
   color-scheme: light;
   --fontSans: "Satoshi", "Inter", sans-serif;
 
-  /* ── Primary: Rich Indigo ── */
-  --primary: rgba(79, 70, 229, 1); /* #4F46E5 Indigo 600 */
-  --primary-hover: rgba(67, 56, 202, 1); /* #4338CA Indigo 700 */
-  --primary-active: rgba(55, 48, 163, 1); /* #3730A3 Indigo 800 */
+  /* ── Primary: Alpine Forest ── */
+  --primary: rgba(47, 107, 85, 1); /* #2F6B55 */
+  --primary-hover: rgba(40, 91, 72, 1); /* #285B48 */
+  --primary-active: rgba(32, 73, 57, 1); /* #204939 */
   --primary-foreground: rgba(255, 255, 255, 1);
 
   /* ── Primary Subtle (for badges, chips, hover bg) ── */
-  --primary-subtle: rgba(238, 242, 255, 1); /* #EEF2FF Indigo 50 */
-  --primary-muted: rgba(199, 210, 254, 1); /* #C7D2FE Indigo 200 */
-  --primary-accent: rgba(165, 180, 252, 1); /* #A5B4FC Indigo 300 */
+  --primary-subtle: rgba(236, 246, 240, 1); /* #ECF6F0 */
+  --primary-muted: rgba(187, 220, 203, 1); /* #BBDCCB */
+  --primary-accent: rgba(139, 195, 167, 1); /* #8BC3A7 */
 
   /* ── Backgrounds ── */
   --background: rgba(248, 250, 252, 1); /* #F8FAFC Slate 50 */
@@ -56,30 +56,30 @@
   --popover: rgba(255, 255, 255, 1);
   --popover-foreground: rgba(15, 23, 42, 1);
 
-  /* ── Dark Navy Surface (navbar, sidebar) ── */
-  --surface-dark: rgba(15, 23, 42, 1); /* #0F172A Navy 950 */
-  --surface-dark-elevated: rgba(30, 41, 59, 1); /* #1E293B Navy 800 */
-  --surface-dark-border: rgba(51, 65, 85, 1); /* #334155 Navy 600 */
-  --surface-dark-foreground: rgba(241, 245, 249, 1); /* #F1F5F9 */
-  --surface-dark-muted: rgba(148, 163, 184, 1); /* #94A3B8 Slate 400 */
+  /* ── Dark Forest Surface (navbar, sidebar) ── */
+  --surface-dark: rgba(12, 18, 16, 1); /* #0C1210 */
+  --surface-dark-elevated: rgba(17, 26, 22, 1); /* #111A16 */
+  --surface-dark-border: rgba(39, 58, 48, 1); /* #273A30 */
+  --surface-dark-foreground: rgba(241, 245, 242, 1); /* #F1F5F2 */
+  --surface-dark-muted: rgba(154, 174, 162, 1); /* #9AAEA2 */
 
   /* ── Text ── */
-  --foreground: rgba(15, 23, 42, 1); /* #0F172A Navy — primary text */
+  --foreground: rgba(15, 23, 42, 1); /* #0F172A primary text */
   --foreground-secondary: rgba(30, 41, 59, 1); /* #1E293B — secondary text */
   --muted-foreground: rgba(100, 116, 139, 1); /* #64748B Slate 500 — muted */
 
   /* ── Secondary & Accent ── */
   --secondary: rgba(241, 245, 249, 1); /* #F1F5F9 Slate 100 */
   --secondary-foreground: rgba(15, 23, 42, 1);
-  --accent: rgba(238, 242, 255, 1); /* #EEF2FF Indigo 50 */
-  --accent-foreground: rgba(79, 70, 229, 1); /* Indigo 600 */
+  --accent: rgba(236, 246, 240, 1); /* #ECF6F0 */
+  --accent-foreground: rgba(47, 107, 85, 1); /* #2F6B55 */
   --muted: rgba(241, 245, 249, 1); /* #F1F5F9 */
 
   /* ── Borders & Input ── */
   --border: rgba(226, 232, 240, 1); /* #E2E8F0 Slate 200 */
   --border-strong: rgba(203, 213, 225, 1); /* #CBD5E1 Slate 300 */
   --input: rgba(226, 232, 240, 1);
-  --ring: rgba(99, 102, 241, 1); /* #6366F1 Indigo 500 — focus ring */
+  --ring: rgba(60, 138, 107, 1); /* #3C8A6B */
 
   /* ── Semantic: Status Colors ── */
   --success: rgba(16, 185, 129, 1); /* #10B981 Emerald 500 */
@@ -94,8 +94,8 @@
   --destructive-subtle: rgba(254, 242, 242, 1); /* #FEF2F2 Red 50 */
   --destructive-foreground: rgba(255, 255, 255, 1);
 
-  --info: rgba(99, 102, 241, 1); /* #6366F1 Indigo 500 */
-  --info-subtle: rgba(238, 242, 255, 1); /* #EEF2FF Indigo 50 */
+  --info: rgba(60, 138, 107, 1); /* #3C8A6B */
+  --info-subtle: rgba(236, 246, 240, 1); /* #ECF6F0 */
 
   /* ── Radius ── */
   --radius: 0.75rem; /* 12px base */
@@ -114,17 +114,17 @@
   /* ── Sidebar ── */
   --sidebar: rgba(255, 255, 255, 1);
   --sidebar-foreground: rgba(15, 23, 42, 1);
-  --sidebar-primary: rgba(79, 70, 229, 1);
+  --sidebar-primary: rgba(47, 107, 85, 1);
   --sidebar-primary-foreground: rgba(255, 255, 255, 1);
-  --sidebar-accent: rgba(238, 242, 255, 1);
-  --sidebar-accent-foreground: rgba(79, 70, 229, 1);
+  --sidebar-accent: rgba(236, 246, 240, 1);
+  --sidebar-accent-foreground: rgba(47, 107, 85, 1);
   --sidebar-border: rgba(226, 232, 240, 1);
-  --sidebar-ring: rgba(99, 102, 241, 1);
+  --sidebar-ring: rgba(60, 138, 107, 1);
 
   /* ── Charts ── */
-  --chart-1: rgba(79, 70, 229, 1); /* Indigo 600 */
-  --chart-2: rgba(99, 102, 241, 1); /* Indigo 500 */
-  --chart-3: rgba(165, 180, 252, 1); /* Indigo 300 */
+  --chart-1: rgba(47, 107, 85, 1);
+  --chart-2: rgba(60, 138, 107, 1);
+  --chart-3: rgba(139, 195, 167, 1);
   --chart-4: rgba(16, 185, 129, 1); /* Emerald 500 */
   --chart-5: rgba(245, 158, 11, 1); /* Amber 500 */
 }
@@ -178,34 +178,34 @@
 
 /* ================================================================
    DARK MODE
-   Navy stays deep, Indigo stays vibrant
+   Forest stays deep, Fern stays clear
    ================================================================ */
 
 .dark {
   color-scheme: dark;
 
-  /* ── Primary: keep indigo vibrant on dark ── */
-  --primary: rgba(99, 102, 241, 1); /* #6366F1 Indigo 500 — slightly lighter */
-  --primary-hover: rgba(79, 70, 229, 1); /* #4F46E5 Indigo 600 */
-  --primary-foreground: rgba(255, 255, 255, 1);
-  --primary-subtle: rgba(30, 27, 75, 1); /* Deep indigo tint */
-  --primary-muted: rgba(55, 48, 163, 1); /* #3730A3 Indigo 800 */
-  --primary-accent: rgba(99, 102, 241, 0.3); /* Indigo 500 at 30% */
+  /* ── Primary: Fern on dark forest ── */
+  --primary: rgba(121, 201, 158, 1); /* #79C99E */
+  --primary-hover: rgba(145, 214, 178, 1); /* #91D6B2 */
+  --primary-foreground: rgba(12, 21, 16, 1); /* #0C1510 */
+  --primary-subtle: rgba(21, 53, 38, 1); /* #153526 */
+  --primary-muted: rgba(40, 92, 70, 1); /* #285C46 */
+  --primary-accent: rgba(121, 201, 158, 0.3);
 
   /* ── Backgrounds ── */
-  --background: rgba(10, 15, 28, 1); /* #0A0F1C — deeper than slate 950 */
-  --background-secondary: rgba(15, 23, 42, 1); /* #0F172A Navy */
+  --background: rgba(11, 17, 14, 1); /* #0B110E */
+  --background-secondary: rgba(17, 26, 22, 1); /* #111A16 */
 
   /* ── Surface ── */
-  --card: rgba(15, 23, 42, 1); /* #0F172A */
+  --card: rgba(17, 26, 22, 1); /* #111A16 */
   --card-foreground: rgba(241, 245, 249, 1);
-  --popover: rgba(22, 32, 55, 1); /* Slightly lighter navy */
+  --popover: rgba(22, 35, 28, 1); /* #16231C */
   --popover-foreground: rgba(241, 245, 249, 1);
 
-  /* ── Dark Navy Surface ── */
-  --surface-dark: rgba(7, 10, 20, 1); /* Even deeper */
-  --surface-dark-elevated: rgba(15, 23, 42, 1);
-  --surface-dark-border: rgba(30, 41, 59, 1);
+  /* ── Dark Forest Surface ── */
+  --surface-dark: rgba(8, 13, 11, 1); /* #080D0B */
+  --surface-dark-elevated: rgba(17, 26, 22, 1);
+  --surface-dark-border: rgba(39, 58, 48, 1);
   --surface-dark-foreground: rgba(241, 245, 249, 1);
   --surface-dark-muted: rgba(100, 116, 139, 1);
 
@@ -217,15 +217,15 @@
   /* ── Secondary & Accent ── */
   --secondary: rgba(30, 41, 59, 1); /* #1E293B */
   --secondary-foreground: rgba(241, 245, 249, 1);
-  --accent: rgba(30, 27, 75, 1); /* Deep indigo */
-  --accent-foreground: rgba(165, 180, 252, 1); /* Indigo 300 */
-  --muted: rgba(30, 41, 59, 1);
+  --accent: rgba(21, 53, 38, 1);
+  --accent-foreground: rgba(143, 211, 174, 1);
+  --muted: rgba(25, 38, 31, 1);
 
   /* ── Borders ── */
   --border: rgba(30, 41, 59, 1); /* #1E293B */
   --border-strong: rgba(51, 65, 85, 1); /* #334155 */
   --input: rgba(30, 41, 59, 1);
-  --ring: rgba(99, 102, 241, 1); /* Indigo 500 */
+  --ring: rgba(121, 201, 158, 1);
 
   /* ── Semantic ── */
   --success: rgba(52, 211, 153, 1); /* Emerald 400 — brighter on dark */
@@ -234,8 +234,8 @@
   --warning-subtle: rgba(55, 40, 5, 1);
   --destructive: rgba(248, 113, 113, 1); /* Red 400 */
   --destructive-subtle: rgba(69, 10, 10, 1);
-  --info: rgba(129, 140, 248, 1); /* Indigo 400 */
-  --info-subtle: rgba(30, 27, 75, 1);
+  --info: rgba(121, 201, 158, 1);
+  --info-subtle: rgba(21, 53, 38, 1);
 
   /* ── Shadows (darker, more pronounced) ── */
   --shadow-xs: 0px 1px 2px rgba(0, 0, 0, 0.2);
@@ -245,19 +245,19 @@
   --shadow-xl: 0px 16px 48px rgba(0, 0, 0, 0.4);
 
   /* ── Sidebar ── */
-  --sidebar: rgba(15, 23, 42, 1);
+  --sidebar: rgba(17, 26, 22, 1);
   --sidebar-foreground: rgba(241, 245, 249, 1);
-  --sidebar-primary: rgba(99, 102, 241, 1);
-  --sidebar-primary-foreground: rgba(255, 255, 255, 1);
-  --sidebar-accent: rgba(30, 27, 75, 1);
-  --sidebar-accent-foreground: rgba(165, 180, 252, 1);
-  --sidebar-border: rgba(30, 41, 59, 1);
-  --sidebar-ring: rgba(99, 102, 241, 1);
+  --sidebar-primary: rgba(121, 201, 158, 1);
+  --sidebar-primary-foreground: rgba(12, 21, 16, 1);
+  --sidebar-accent: rgba(21, 53, 38, 1);
+  --sidebar-accent-foreground: rgba(143, 211, 174, 1);
+  --sidebar-border: rgba(39, 58, 48, 1);
+  --sidebar-ring: rgba(121, 201, 158, 1);
 
   /* ── Charts ── */
-  --chart-1: rgba(99, 102, 241, 1);
-  --chart-2: rgba(129, 140, 248, 1);
-  --chart-3: rgba(165, 180, 252, 1);
+  --chart-1: rgba(121, 201, 158, 1);
+  --chart-2: rgba(82, 163, 124, 1);
+  --chart-3: rgba(187, 220, 203, 1);
   --chart-4: rgba(52, 211, 153, 1);
   --chart-5: rgba(251, 191, 36, 1);
 }
@@ -426,12 +426,12 @@
     box-shadow: var(--shadow-xl);
   }
 
-  /* Indigo gradient text */
+  /* Forest-to-fern gradient text */
   .text-gradient {
     background: linear-gradient(
       135deg,
       var(--primary) 0%,
-      rgba(99, 102, 241, 0.7) 100%
+      rgba(143, 211, 174, 0.78) 100%
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;

@@ -48,7 +48,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <h1 className="text-3xl font-heading font-bold text-foreground">
                 Good Morning, {profile.name}
               </h1>
-              <span className="inline-flex items-center justify-center bg-blue-100 dark:bg-blue-900/40 text-primary text-xs font-bold px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
+              <span className="inline-flex items-center justify-center bg-[var(--primary-subtle)] text-primary text-xs font-bold px-2 py-0.5 rounded-full border border-[var(--primary-muted)]">
                 TEACHER
               </span>
             </div>
@@ -64,7 +64,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <Button
             onClick={() => setIsCreateModalOpen(true)}
             size="lg"
-            className="w-full md:w-auto gap-2 font-semibold shadow-lg shadow-primary/20 bg-primary hover:bg-blue-800"
+            className="w-full md:w-auto gap-2 font-semibold shadow-lg shadow-primary/20 bg-primary hover:bg-[var(--primary-hover)]"
           >
             <Plus className="w-5 h-5" />
             Create New Batch

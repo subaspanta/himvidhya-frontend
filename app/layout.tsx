@@ -7,11 +7,11 @@ import RootProvider from "@/providers/root-provider";
 import { AuthQueryModalHost } from "@/features/auth/components/AuthQueryModalHost";
 
 export const metadata: Metadata = {
-  title: "HimVidhya",
+  title: "HimVidhya | Classroom operations, kept clear",
   description:
-    "HimVidhya is a classroom platform for managing batches, learning workflows, and student-teacher collaboration.",
+    "Manage class enrollment, announcements, deadlines, and attendance in one clear workspace for teachers and students.",
   icons: {
-    icon: "/HimVidhya.svg",
+    icon: "/Logo.svg",
   },
 };
 
