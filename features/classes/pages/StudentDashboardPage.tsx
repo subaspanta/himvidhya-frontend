@@ -94,7 +94,7 @@ export default function StudentDashboardPage() {
               </Button>
             </div>
           ) : filteredBatches.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xxl:grid-cols-4 gap-6 items-start">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-6 items-start">
               {filteredBatches.map((batch) => (
                 <BatchCard
                   key={batch.id}
