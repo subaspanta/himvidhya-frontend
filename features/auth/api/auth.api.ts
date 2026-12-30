@@ -6,6 +6,8 @@ import type {
   LoginCredentials,
   ForgotPasswordPayload,
   ForgotPasswordResponse,
+  UpdateProfilePayload,
+  ChangePasswordPayload,
 } from "../types/api.types";
 import { AuthUserDTOSchema, CurrentUserDTOSchema } from "../types/api.schemas";
 import { mapAuthUserDTO, mapCurrentUserDTO } from "./auth.mapper";
@@ -73,6 +75,20 @@ export const getCurrentUser = async (): Promise<User> => {
   const response = await apiClient.get("/auth/me");
   const validDTO = validateDTO(CurrentUserDTOSchema, response.data);
   return mapCurrentUserDTO(validDTO);
+};
+
+export const updateProfile = async (
+  payload: UpdateProfilePayload,
+): Promise<User> => {
+  const response = await apiClient.patch("/users/me", payload);
+  const validDTO = validateDTO(AuthUserDTOSchema, response.data.user);
+  return mapAuthUserDTO(validDTO);
+};
+
+export const changePassword = async (
+  payload: ChangePasswordPayload,
+): Promise<void> => {
+  await apiClient.post("/auth/change-password", payload);
 };
 
 export const logoutUser = async (): Promise<void> => {

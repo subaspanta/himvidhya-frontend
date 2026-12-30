@@ -28,6 +28,15 @@ export type VerifyOTPPayload = {
   otp: string;
 };
 
+export type UpdateProfilePayload = {
+  name: string;
+};
+
+export type ChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+};
+
 // -------- Backend DTOs (match backend shape exactly) --------
 // /auth/login, /auth/register, /auth/reset-password
 export type AuthUserDTO = {
