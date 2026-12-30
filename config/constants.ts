@@ -9,6 +9,8 @@ export const QUERY_KEYS = {
 
   // Classes
   enrolledClasses: ["enrolledClasses"],
+  // Starts with the key above, so invalidating that one refreshes searches too.
+  enrolledClassesSearch: (query: string) => ["enrolledClasses", { query }],
   classById: (id: string) => ["class", id],
   classMembers: (id: string) => ["classMembers", id],
 
