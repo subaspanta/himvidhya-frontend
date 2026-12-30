@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Archive, Home, LogOut, type LucideIcon } from "lucide-react";
+import { Archive, Home, LogOut, Settings, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/utils";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useAuthStore } from "@/features/auth/store/auth.store";
@@ -35,6 +35,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
       href: `${homeBase}?status=archived`,
       icon: Archive,
     },
+    { label: "Settings", href: "/home/settings", icon: Settings },
   ];
 
   return (
@@ -49,7 +50,8 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
         const isArchivedItem = item.href.includes("status=archived");
         const isArchivedView = searchParams.get("status") === "archived";
         const isActive =
-          pathname === homeBase && isArchivedItem === isArchivedView;
+          pathname === item.href.split("?")[0] &&
+          isArchivedItem === isArchivedView;
         const Icon = item.icon;
 
         return (
