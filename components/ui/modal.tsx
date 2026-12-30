@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState, memo } from "react";
+import React, { useEffect, useRef, useSyncExternalStore, memo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/shared/utils";
@@ -8,6 +8,8 @@ import { FullScreenContainer } from "@/components/layout/FullScreenContainer";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const subscribeToNothing = () => () => {};
 
 interface ModalProps {
   isOpen: boolean;
@@ -21,13 +23,14 @@ interface ModalProps {
 
 export const Modal: React.FC<ModalProps> = memo(
   ({ isOpen, onClose, title, children, className, showCloseButton = true }) => {
-    const [mounted, setMounted] = useState(false);
+    // False while server rendering, because document.body is not available.
+    const mounted = useSyncExternalStore(
+      subscribeToNothing,
+      () => true,
+      () => false,
+    );
     const dialogRef = useRef<HTMLDivElement>(null);
     const previouslyFocusedRef = useRef<HTMLElement | null>(null);
-
-    useEffect(() => {
-      setMounted(true);
-    }, []);
 
     // Handle body scroll locking
     useEffect(() => {
