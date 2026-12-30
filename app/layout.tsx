@@ -8,7 +8,6 @@ import { AuthGate } from "@/features/auth/components/AuthGate";
 import "./globals.css";
 import RootProvider from "@/providers/root-provider";
 import { AuthQueryModalHost } from "@/features/auth/components/AuthQueryModalHost";
-import { PageLoader } from "@/shared/loading/PageLoader";
 
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
@@ -39,9 +38,7 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <AuthSessionBoundary />
           </Suspense>
-          <Suspense fallback={<PageLoader />}>
-            <AuthGate>{children}</AuthGate>
-          </Suspense>
+          <AuthGate>{children}</AuthGate>
           <Suspense fallback={null}>
             <AuthQueryModalHost />
           </Suspense>

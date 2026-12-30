@@ -2,7 +2,7 @@
 
 import { PageLoader } from "@/shared/loading/PageLoader";
 import { useAuthStore } from "../store/auth.store";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { PROTECTED_PREFIXES, PUBLIC_PATHS } from "@/config/constants";
 import type { Role } from "../types/domain.types";
@@ -22,7 +22,6 @@ export const AuthGate = ({ children }: { children: React.ReactNode }) => {
   const authChecked = useAuthStore((s) => s.authChecked);
   const user = useAuthStore((s) => s.user);
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
 
   useEffect(() => {
@@ -30,8 +29,9 @@ export const AuthGate = ({ children }: { children: React.ReactNode }) => {
 
     // 1. Not authenticated → block protected
     if (!user && isProtectedPath(pathname)) {
-      const query = searchParams.toString();
-      const requestedPath = query ? `${pathname}?${query}` : pathname;
+      // Read here instead of with useSearchParams, which would keep public pages
+      // out of the prerendered HTML.
+      const requestedPath = `${pathname}${window.location.search}`;
       const redirectParam = encodeURIComponent(requestedPath);
       router.replace(`/?auth=login&redirect=${redirectParam}`);
       return;
@@ -62,9 +62,10 @@ export const AuthGate = ({ children }: { children: React.ReactNode }) => {
         return;
       }
     }
-  }, [authChecked, user, pathname, router, searchParams]);
+  }, [authChecked, user, pathname, router]);
 
-  if (!authChecked) {
+  // Public pages show at once; only protected pages wait for the session check.
+  if (!authChecked && isProtectedPath(pathname)) {
     return <PageLoader />;
   }
 

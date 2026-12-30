@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Footer } from "@/features/landing";
-import { Navbar, NavbarSkeleton } from "@/components/navbar";
+import { Navbar } from "@/components/navbar";
 
 export default function PublicLayout({
   children,
@@ -8,14 +8,14 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-[#0c1210] flex flex-col">
       <Suspense
         fallback={
-          <NavbarSkeleton className="mx-auto w-full h-12 md:p-6 lg:p-8" />
+          <div className="h-16 w-full border-b border-white/10" />
         }
       >
         <Navbar
-          className=" mx-auto w-full h-12 md:p-6 lg:p-8"
+          className="mx-auto h-16 w-full px-4 sm:px-6 lg:px-10"
           variant="landing"
         />
       </Suspense>
