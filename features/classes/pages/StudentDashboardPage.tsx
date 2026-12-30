@@ -22,7 +22,13 @@ export default function StudentDashboardPage() {
     isLoading,
     isError,
     refetch,
-  } = useGetEnrolledClasses();
+  } = useGetEnrolledClasses({
+    // Approval happens in another session. Refresh when the student returns
+    // to the tab instead of producing background traffic while it sits idle.
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
 
   const filteredBatches: ClassCard[] = useMemo(() => {
     const filtered = (enrolledClasses || [])

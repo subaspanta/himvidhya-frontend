@@ -8,7 +8,6 @@ import { ListRowSkeletonGroup } from "@/components/ui/skeleton";
 import { extractErrorMessage } from "@/shared/utils";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { useJoinRequests } from "@/features/classes/hooks/useJoinRequests";
-import { useJoinRequestsCount } from "@/features/classes/hooks/useJoinRequestsCount";
 import { useApproveJoinRequest } from "@/features/classes/hooks/useApproveJoinRequest";
 import { useRejectJoinRequest } from "@/features/classes/hooks/useRejectJoinRequest";
 
@@ -20,8 +19,15 @@ export default function RightAside() {
     data: requests = [],
     isLoading,
     isError,
-  } = useJoinRequests({ enabled: isTeacher });
-  const { data: count = 0 } = useJoinRequestsCount({ enabled: isTeacher });
+  } = useJoinRequests({
+    enabled: isTeacher,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
+  // The list endpoint already returns every pending request used by this
+  // panel, so a second count request would duplicate the same server work.
+  const count = requests.length;
   const approve = useApproveJoinRequest();
   const reject = useRejectJoinRequest();
 

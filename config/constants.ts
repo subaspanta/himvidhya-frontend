@@ -37,3 +37,15 @@ export const PUBLIC_PATHS = new Set([
   "/forgot-password",
 ]);
 export const PROTECTED_PREFIXES = ["/home"];
+
+// Public, disposable credentials created by the server's `npm run seed:demo`.
+export const DEMO_ACCOUNTS = {
+  teacher: {
+    email: "demo.teacher@himvidhya.app",
+    password: "DemoTeacher123!",
+  },
+  student: {
+    email: "demo.student@himvidhya.app",
+    password: "DemoStudent123!",
+  },
+} as const;
