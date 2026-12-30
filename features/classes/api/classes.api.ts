@@ -98,8 +98,10 @@ export async function removeClassMemberApi(
   await apiClient.delete(`/classes/${classId}/members/${userId}`);
 }
 
-export async function getEnrolledClasses(): Promise<ClassCard[]> {
-  const response = await apiClient.get("/classes");
+export async function getEnrolledClasses(query = ""): Promise<ClassCard[]> {
+  const response = await apiClient.get("/classes", {
+    params: { q: query || undefined },
+  });
   const payload = response.data as { classes: unknown[] };
   return mapClassListDto(payload.classes || []);
 }

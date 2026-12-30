@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import BatchCard from "@/features/classes/components/BatchCard";
-import { useGetEnrolledClasses } from "@/features/classes/hooks/useGetEnrolledClasses";
+import { ClassSearchField } from "@/features/classes/components/ClassSearchField";
+import { useClassSearch } from "@/features/classes/hooks/useClassSearch";
 import EmptyBatches from "@/components/common/EmptyBatches";
 import { ClassCardSkeletonGrid } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -18,11 +19,15 @@ export default function StudentDashboardPage() {
   const showArchived = searchParams.get("status") === "archived";
   const [sortBy, setSortBy] = useState<"newest" | "name">("newest");
   const {
-    data: enrolledClasses = [],
+    search,
+    setSearch,
+    query,
+    allClasses,
+    classes,
     isLoading,
     isError,
     refetch,
-  } = useGetEnrolledClasses({
+  } = useClassSearch({
     // Approval happens in another session. Refresh when the student returns
     // to the tab instead of producing background traffic while it sits idle.
     staleTime: 0,
@@ -31,7 +36,7 @@ export default function StudentDashboardPage() {
   });
 
   const filteredBatches: ClassCard[] = useMemo(() => {
-    const filtered = (enrolledClasses || [])
+    const filtered = classes
       .filter(Boolean)
       .filter((cls: ClassCard): boolean =>
         showArchived ? cls.status === "archived" : cls.status === "active",
@@ -44,9 +49,9 @@ export default function StudentDashboardPage() {
 
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [enrolledClasses, showArchived, sortBy]);
+  }, [classes, showArchived, sortBy]);
 
-  const hasAnyClasses = enrolledClasses.length > 0;
+  const hasAnyClasses = allClasses.length > 0;
 
   return (
     <div className="w-full text-foreground pb-8">
@@ -56,7 +61,7 @@ export default function StudentDashboardPage() {
             profile={user}
             role="student"
             activeClassCount={
-              enrolledClasses.filter((cls) => cls.status === "active").length
+              allClasses.filter((cls) => cls.status === "active").length
             }
           />
         )}
@@ -72,6 +77,7 @@ export default function StudentDashboardPage() {
               </span>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+              <ClassSearchField value={search} onChange={setSearch} />
               <SortMenu sortBy={sortBy} setSortBy={setSortBy} />
             </div>
           </div>
@@ -108,6 +114,8 @@ export default function StudentDashboardPage() {
             </div>
           ) : (
             <EmptyBatches
+              searchQuery={query}
+              onClear={() => setSearch("")}
               emptyTitle={showArchived ? "No archived classes" : "No classes yet"}
               emptyDescription={
                 showArchived

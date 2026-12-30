@@ -9,10 +9,13 @@ export const useGetEnrolledClasses = (
     UseQueryOptions<ClassCard[], AxiosError>,
     "queryKey" | "queryFn"
   >,
+  query = "",
 ) => {
   return useQuery<ClassCard[], AxiosError>({
-    queryKey: QUERY_KEYS.enrolledClasses,
-    queryFn: getEnrolledClasses,
+    queryKey: query
+      ? QUERY_KEYS.enrolledClassesSearch(query)
+      : QUERY_KEYS.enrolledClasses,
+    queryFn: () => getEnrolledClasses(query),
     ...options,
   });
 };

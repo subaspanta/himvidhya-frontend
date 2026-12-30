@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ListRowSkeletonGroup } from "@/components/ui/skeleton";
 import { useClassContext } from "@/features/classes/context/ClassContext";
-import { useDebouncedValue } from "../hooks/useDebouncedValue";
+import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { useMaterials } from "../hooks/useMaterials";
 import { MaterialRow } from "./MaterialRow";
 import { UploadMaterialDialog } from "./MaterialDialogs";

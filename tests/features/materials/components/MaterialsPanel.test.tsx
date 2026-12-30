@@ -13,7 +13,7 @@ vi.mock("@/features/classes/context/ClassContext", () => ({
 vi.mock("@/features/materials/hooks/useMaterials", () => ({
   useMaterials: (...args: unknown[]) => mocks.useMaterials(...args),
 }));
-vi.mock("@/features/materials/hooks/useDebouncedValue", () => ({
+vi.mock("@/shared/hooks/useDebouncedValue", () => ({
   useDebouncedValue: (value: string) => value,
 }));
 vi.mock("@/features/materials/components/MaterialDialogs", () => ({

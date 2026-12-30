@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import BatchCard from "@/features/classes/components/BatchCard";
-import { useGetEnrolledClasses } from "@/features/classes/hooks/useGetEnrolledClasses";
+import { ClassSearchField } from "@/features/classes/components/ClassSearchField";
+import { useClassSearch } from "@/features/classes/hooks/useClassSearch";
 import EmptyBatches from "@/components/common/EmptyBatches";
 import { ClassCardSkeletonGrid } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -19,14 +20,18 @@ export default function TeacherDashboardPage() {
   const showArchived = searchParams.get("status") === "archived";
   const [sortBy, setSortBy] = useState<"newest" | "name">("newest");
   const {
-    data: enrolledClasses = [],
+    search,
+    setSearch,
+    query,
+    allClasses,
+    classes,
     isLoading,
     isError,
     refetch,
-  } = useGetEnrolledClasses();
+  } = useClassSearch();
 
   const filteredBatches: ClassCard[] = useMemo(() => {
-    const filtered = (enrolledClasses || [])
+    const filtered = classes
       .filter(Boolean)
       .filter((cls: ClassCard): boolean =>
         showArchived ? cls.status === "archived" : cls.status === "active",
@@ -39,7 +44,7 @@ export default function TeacherDashboardPage() {
 
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [enrolledClasses, showArchived, sortBy]);
+  }, [classes, showArchived, sortBy]);
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 w-full text-foreground pb-8">
@@ -48,7 +53,7 @@ export default function TeacherDashboardPage() {
           <DashboardHeader
             profile={user}
             activeClassCount={
-              enrolledClasses.filter((cls) => cls.status === "active").length
+              allClasses.filter((cls) => cls.status === "active").length
             }
           />
         )}
@@ -64,6 +69,7 @@ export default function TeacherDashboardPage() {
               </span>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+              <ClassSearchField value={search} onChange={setSearch} />
               <SortMenu sortBy={sortBy} setSortBy={setSortBy} />
             </div>
           </div>
@@ -100,6 +106,8 @@ export default function TeacherDashboardPage() {
             </div>
           ) : (
             <EmptyBatches
+              searchQuery={query}
+              onClear={() => setSearch("")}
               emptyTitle={showArchived ? "No archived classes" : "No classes yet"}
               emptyDescription={
                 showArchived
