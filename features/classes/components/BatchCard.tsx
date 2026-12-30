@@ -198,17 +198,9 @@ const BatchCard: React.FC<BatchCardProps> = ({ batch }) => {
             </div>
 
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-base leading-tight truncate text-foreground min-w-0">
-                  {batch.name}
-                </h3>
-                {isArchived && (
-                  <Badge variant="secondary" className="shrink-0">
-                    <Archive className="w-3 h-3" />
-                    Archived
-                  </Badge>
-                )}
-              </div>
+              <h3 className="font-semibold text-base leading-tight line-clamp-2 break-words text-foreground">
+                {batch.name}
+              </h3>
               <p className="text-sm md:text-base text-muted-foreground truncate mt-1">
                 {batch.subject}
               </p>
@@ -217,6 +209,12 @@ const BatchCard: React.FC<BatchCardProps> = ({ batch }) => {
                   <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{metaLine}</span>
                 </p>
+              )}
+              {isArchived && (
+                <Badge variant="secondary" className="mt-2">
+                  <Archive className="w-3 h-3" />
+                  Archived
+                </Badge>
               )}
             </div>
           </div>
