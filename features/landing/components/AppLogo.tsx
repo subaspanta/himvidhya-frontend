@@ -9,7 +9,12 @@ export const AppLogo: React.FC<
 
     tone?: "light" | "dark";
   }
-> = ({ size = "sm", className = "", tone = "light" }) => {
+> = ({
+  size = "sm",
+  className = "",
+  variant = "dashboard",
+  tone = variant === "landing" ? "dark" : "light",
+}) => {
   const dimensions = size === "sm" ? "w-32 h-8" : "w-40 h-10";
   const markDimensions = size === "sm" ? "w-8 h-8" : "w-10 h-10";
 

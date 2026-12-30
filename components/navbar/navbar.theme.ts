@@ -1,6 +1,16 @@
 export const getNavbarTheme = (
-  variant: "landing" | "dashboard", // eslint-disable-line @typescript-eslint/no-unused-vars
+  variant: "landing" | "dashboard",
 ) => {
+  if (variant === "landing") {
+    return {
+      nav: "bg-[#0c1210] border-white/10 text-white",
+      text: "text-slate-300 hover:text-white",
+      link: "text-slate-300 hover:text-white transition-colors",
+      linkActive: "text-white",
+      buttonGhost: "text-slate-300 hover:text-white hover:bg-white/10",
+    };
+  }
+
   return {
     nav: "bg-card border-border text-foreground",
 
