@@ -1,154 +1,342 @@
-# HimVidhya Web Client
+# HimVidhya
 
-The web application for HimVidhya, a classroom collaboration and learning-
-material platform. Teachers manage classes and course content; students join
-classes, follow discussions, and access shared materials.
+HimVidhya is a private online classroom for teachers and students. Teachers
+create classes, approve who joins, post announcements, and share study
+materials. Students join with a code, take part in discussions, and find
+everything for a class in one place.
 
-This repository is an independent Next.js application. Its API is provided by
-the sibling `server/` repository through the versioned `/api/v1` endpoints.
+It is a full-stack project split into two repositories:
 
-## Product Surface
+| Repository                                                               | What it contains                          |
+| ------------------------------------------------------------------------ | ----------------------------------------- |
+| [himvidhya-frontend](https://github.com/subaspanta/himvidhya-frontend) (this one) | The web application, built with Next.js   |
+| [himvidhya-backend](https://github.com/subaspanta/himvidhya-backend)     | The API and data layer, built with Express and MongoDB |
 
-- Public authentication flows for login, registration, and password recovery
-- Role-aware protected dashboards for teachers and students
-- Class membership and join-request workflows
-- Announcement posts with private file, link, and YouTube attachments
-- A searchable Materials workspace for reusable class resources
-- Cookie-based sessions with automatic access-token refresh
-- Responsive UI built around feature-first domain modules
+There is no hosted version yet. You can run the whole project on your own
+machine with the steps in [Run it locally](#run-it-locally).
 
-## Technology
+**Contents:** [At a glance](#at-a-glance) ·
+[Architecture](#architecture) ·
+[Key flows](#key-flows) ·
+[Data model](#data-model) ·
+[Design decisions](#design-decisions) ·
+[Run it locally](#run-it-locally) ·
+[Development](#development)
 
-- Next.js 16 App Router
-- React 19 and TypeScript 5
-- TanStack React Query for server state
-- Zustand for session state
-- Axios for API transport
-- Tailwind CSS 4, shadcn/ui, and Radix primitives
+## At a glance
 
-## Requirements
+### What people can do
 
-- Node.js `>=24 <25`
-- npm `>=11 <12`
-- A running HimVidhya API for authenticated workflows
+| Teachers                                                | Students                                         |
+| ------------------------------------------------------- | ------------------------------------------------ |
+| Create, edit, archive, and restore classes              | Ask to join a class with its code                |
+| Approve or reject join requests, and remove members     | See their classes, or leave one                  |
+| Post announcements with files, links, and YouTube videos | Read announcements and download attachments      |
+| Pin up to three important posts per class               | Discuss posts in the comments                    |
+| Upload, replace, and organize study materials           | Search and download study materials              |
 
-With nvm, select the project version before installing dependencies:
+### What the project demonstrates
 
-```bash
-nvm use 24
+- **Full-stack design:** a separate web app and API that communicate through a
+  versioned interface.
+- **Security:** private files, permission checks on the server, and login
+  sessions that page scripts cannot read.
+- **Reliability:** safe handling of simultaneous actions, such as approving and
+  rejecting the same request at once.
+- **Quality:** automated tests in both repositories, with linting, type checks,
+  and dependency audits on every pull request.
+
+### Technology
+
+| Area             | Tools                                                    |
+| ---------------- | -------------------------------------------------------- |
+| Web application  | Next.js 16 (App Router), React 19, TypeScript 5          |
+| Interface        | Tailwind CSS 4, shadcn/ui, Radix primitives              |
+| Data and state   | TanStack Query, Zustand, Axios, Zod                      |
+| API              | Node.js 24, Express 4, Zod                               |
+| Storage          | MongoDB with Mongoose, MinIO (S3-compatible) for files   |
+| Testing          | Vitest and React Testing Library, Jest and Supertest     |
+| Local setup      | Docker Compose                                           |
+
+## Architecture
+
+The browser talks to the API for all data and permission checks. Files are the
+exception: once the API approves a transfer, the browser sends or downloads the
+file directly from storage, so large files never pass through the API.
+
+```mermaid
+flowchart LR
+    U["Teacher or student<br/>in a browser"]
+
+    subgraph FE["Frontend repository"]
+        W["Next.js web app"]
+    end
+
+    subgraph BE["Backend repository"]
+        A["Express API<br/>/api/v1"]
+    end
+
+    subgraph DATA["Data services"]
+        M[("MongoDB<br/>accounts, classes, posts")]
+        S[("MinIO or S3<br/>private files")]
+    end
+
+    E["Email provider<br/>password reset codes"]
+
+    U -->|"opens pages"| W
+    U -->|"JSON requests with<br/>secure cookies"| A
+    A -->|"reads and writes"| M
+    A -->|"signs links and<br/>checks uploads"| S
+    A -->|"sends codes"| E
+    U <-->|"transfers files with<br/>short-lived links"| S
 ```
 
-## Local Setup
+### Inside the web app and API
 
-1. Install dependencies:
+Each side is divided into layers with one job each. In the web app, components
+never call the API directly. In the API, business rules and class permissions
+live in services rather than in routes.
 
-   ```bash
-   npm ci
-   ```
+```mermaid
+flowchart TB
+    subgraph CLIENT["Web app"]
+        direction TB
+        P["Pages<br/>app/"] --> C["Components<br/>features/*/components"]
+        C --> H["Hooks: loading, caching, refreshing<br/>features/*/hooks"]
+        H --> F["API modules and mappers<br/>features/*/api"]
+        F --> X["Shared HTTP client<br/>shared/api/axiosClient.ts"]
+    end
 
-2. Create `.env.local` in the project root:
+    subgraph SERVER["API"]
+        direction TB
+        R["Routes"] --> MW["Middleware: login, role,<br/>rate limits, validation"]
+        MW --> CT["Controllers: HTTP only"]
+        CT --> SV["Services and guards:<br/>rules and class permissions"]
+        SV --> MD["Mongoose models"]
+    end
 
-   ```env
-   NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
-   ```
+    CLIENT ==>|"HTTP + JSON"| SERVER
+    MD --> DB[("MongoDB")]
+```
 
-3. Start MongoDB and private object storage from the sibling `server/`
-   repository:
+- **TanStack Query** holds data that comes from the API.
+- **Zustand** holds only the current session: who is logged in and whether that
+  has been checked.
+- **Mappers** turn API responses into the types the interface uses, so a change
+  in the API stays in one place.
 
-   ```bash
-   cd ../server
-   docker compose up -d mongo minio minio-init
-   npm run dev
-   ```
+## Key flows
 
-   This runs infrastructure in Docker and the API through Nodemon. Do not also
-   start the Compose `server` service in this mode; both API processes would
-   try to use port `5000`.
+### Joining a class
 
-4. Start the frontend in a second terminal:
+A class code alone does not give access. The class teacher approves each
+student.
 
-   ```bash
-   cd ../client
-   npm run dev
-   ```
+```mermaid
+sequenceDiagram
+    actor S as Student
+    participant A as API
+    participant D as MongoDB
+    actor T as Teacher
 
-The application runs at `http://localhost:3000`. MinIO's local console is at
-`http://localhost:9001`.
+    S->>A: Ask to join with a class code
+    A->>D: Save a pending request
+    Note over D: Only one pending request<br/>per student and class
+    A-->>S: Request sent
 
-Alternatively, run the complete containerized stack from `server/` and skip
-both `npm run dev` commands:
+    T->>A: Approve or reject
+    A->>A: Check that this teacher owns the class
+    A->>D: Resolve the request only if still pending
+
+    alt Approved
+        A->>D: Activate class membership
+        A-->>T: Student added
+    else Rejected
+        A-->>T: Request rejected
+    else Already resolved
+        A-->>T: 409 Conflict
+    end
+```
+
+### Staying logged in
+
+Logging in sets two cookies that JavaScript cannot read: an access token that
+lasts 15 minutes and a refresh token that lasts 7 days. When the access token
+expires, the web app renews it once and repeats the original requests, so the
+user does not notice.
+
+```mermaid
+sequenceDiagram
+    participant W as Web app
+    participant A as API
+
+    W->>A: Log in
+    A-->>W: Access and refresh cookies
+
+    Note over W,A: More than 15 minutes later
+    W->>A: Several requests at once
+    A-->>W: 401 Unauthorized
+    W->>A: One shared refresh request
+    alt Session is valid
+        A-->>W: New access cookie
+        W->>A: Repeat the original requests
+        A-->>W: Data
+    else Session has ended
+        A-->>W: 401 Unauthorized
+        W->>W: Clear the session and show login
+    end
+```
+
+Changing a password ends every older session on all devices.
+
+### Uploading a file
+
+```mermaid
+sequenceDiagram
+    participant W as Browser
+    participant A as API
+    participant S as File storage
+    participant D as MongoDB
+
+    W->>A: Ask to upload (name, type, size)
+    A->>A: Check class owner, file type, and 25 MB limit
+    A-->>W: Upload link, valid for 5 minutes
+    W->>S: Send the file directly
+    W->>A: Confirm the upload
+    A->>S: Check that the file exists
+    A->>D: Save the file details
+    A-->>W: File is available to the class
+```
+
+Downloads work the same way in reverse. The API checks class membership each
+time before it creates a short-lived download link.
+
+## Data model
+
+```mermaid
+erDiagram
+    USERS ||--o{ CLASSES : "owns (teacher)"
+    USERS ||--o{ CLASS_MEMBERS : "joins as (student)"
+    CLASSES ||--o{ CLASS_MEMBERS : "has"
+    USERS ||--o{ JOIN_REQUESTS : "sends"
+    CLASSES ||--o{ JOIN_REQUESTS : "receives"
+    CLASSES ||--o{ POSTS : "contains"
+    POSTS ||--o{ ATTACHMENTS : "embeds"
+    POSTS ||--o{ COMMENTS : "has"
+    CLASSES ||--o{ MATERIALS : "contains"
+    USERS ||--o{ POSTS : "writes"
+    USERS ||--o{ COMMENTS : "writes"
+    USERS ||--o{ MATERIALS : "uploads"
+```
+
+The [backend README](https://github.com/subaspanta/himvidhya-backend#data-model)
+lists the main fields and the rules the database enforces.
+
+## Design decisions
+
+| Decision                                       | Why                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Login tokens in HTTP-only cookies              | Scripts on the page cannot read them, which limits the damage of a script injection.  |
+| Files go straight between browser and storage  | The API stays responsive, and files stay private because each link expires.           |
+| Permissions enforced in the API                | The web app hides actions for convenience, but the API makes the final decision.      |
+| Memberships stored separately from classes     | A student who leaves or is removed loses access while the record is kept.             |
+| Code grouped by feature                        | Everything for a feature, such as posts or materials, is in one folder.               |
+| Archived classes are read-only                 | Past course content remains available without accidental changes.                      |
+
+**Outside the current scope:** assignments, grading, attendance, real-time
+updates, notifications, and an administrator role.
+
+## Run it locally
+
+You need Node.js 24, npm 11, and Docker. Place the two repositories next to each
+other:
+
+```bash
+git clone https://github.com/subaspanta/himvidhya-backend.git server
+git clone https://github.com/subaspanta/himvidhya-frontend.git client
+```
+
+**1. Start the API.** This also starts MongoDB and MinIO in Docker.
+
+```bash
+cd server
+npm ci
+cp .env.example .env    # then fill in the values described in the backend README
+docker compose up -d mongo minio minio-init
+npm run dev
+```
+
+**2. Start the web app** in a second terminal. Create `client/.env.local` with:
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
+```
+
+```bash
+cd client
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+To run everything in Docker instead, create `server/.env` as above, then run
+this from `server/` without either `npm run dev` command:
 
 ```bash
 docker compose --profile fullstack up -d
 ```
 
-## Portfolio Workflows
+### Demo accounts
 
-- A teacher creates a private class and approves a student's join request.
-- A teacher publishes an announcement with up to 10 contextual attachments:
-  allowed files up to 25 MB, HTTP(S) links, and YouTube videos.
-- File uploads go directly from the browser to private object storage through
-  a short-lived presigned URL. The API verifies the uploaded object before it
-  stores attachment metadata.
-- Active class members request a fresh authorized download URL; raw storage
-  keys are never exposed in post responses.
-- A teacher manages durable resources in Materials with upload, search,
-  download, replace, and delete actions. Use Materials for resources students
-  should find again; use post attachments for announcement-specific context.
+Fill the project with sample data from the `server/` folder:
 
-## Scripts
+```bash
+npm run seed:demo
+```
 
-| Command                 | Purpose                                              |
-| ----------------------- | ---------------------------------------------------- |
-| `npm run dev`           | Start Next.js in development mode with Webpack       |
-| `npm run build`         | Create a production build                            |
-| `npm run start`         | Serve the production build                           |
-| `npm run test`          | Run the Vitest suite                                 |
-| `npm run lint`          | Run ESLint                                           |
-| `npm run typecheck`     | Run TypeScript checks                                |
-| `npm run audit:deps`    | Audit dependencies for high-severity vulnerabilities |
-| `npm run outdated:deps` | List outdated dependencies                           |
-| `npm run health:deps`   | Run dependency audit and outdated checks             |
-| `npm run health:all`    | Run lint, typecheck, build, and dependency checks    |
+| Role    | Email                        | Password          |
+| ------- | ---------------------------- | ----------------- |
+| Teacher | `demo.teacher@himvidhya.app` | `DemoTeacher123!` |
+| Student | `demo.student@himvidhya.app` | `DemoStudent123!` |
 
-## Project Structure
+The login form can fill in either account for you. The sample data includes an
+active class, an archived class, announcements, comments, downloadable
+materials, and a join request waiting for the teacher.
+
+**A quick tour:** log in as the teacher, approve the waiting request, and post
+an announcement with a file. Then log in as the student to comment on it and
+download a material.
+
+## Development
+
+### Project structure
 
 ```text
-app/            Next.js routes and layouts
-components/     Shared presentational components and UI primitives
-config/         Application constants and configuration
-features/       Domain modules: auth, classes, comments, landing, materials, and posts
-providers/      React Query, session, and application providers
-shared/         API transport, shared hooks, loading, types, and utilities
-public/         Static assets and fonts
+app/            Routes and layouts, split into (public) and (protected)
+components/     Shared interface components
+config/         Application constants
+features/       One folder per domain: auth, classes, comments, landing, materials, posts
+providers/      Application-wide providers
+shared/         HTTP client, shared types, and utilities
 tests/          Vitest unit and component tests
 ```
 
-## Client Architecture
+### Scripts
 
-- API modules normalize server responses; hooks own queries, mutations, and
-  invalidation.
-- React Query owns server state. Zustand stores session flags and the current
-  user context.
-- Requests flow through `shared/api/axiosClient.ts`, including single-flight
-  token refresh handling.
-- Public and authenticated routes are separated under `app/(public)` and
-  `app/(protected)`.
-- Shared providers are mounted from `providers/root-provider.tsx`.
+| Command               | Purpose                                           |
+| --------------------- | ------------------------------------------------- |
+| `npm run dev`         | Start the development server                      |
+| `npm run build`       | Create a production build                         |
+| `npm start`           | Serve the production build                        |
+| `npm test`            | Run the tests                                     |
+| `npm run lint`        | Run ESLint                                        |
+| `npm run typecheck`   | Check TypeScript types                            |
+| `npm run health:deps` | Audit dependencies and list outdated ones         |
+| `npm run health:all`  | Run lint, type check, build, and dependency checks |
 
-## Verification
-
-Run the standard pre-review checks:
-
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
-
-Or run the complete health check:
+Before opening a pull request, run:
 
 ```bash
-npm run health:all
+npm run lint && npm run typecheck && npm test && npm run build
 ```
